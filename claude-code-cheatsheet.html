@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code Field Guide — Softup</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0b0d;
+    --surface: #111317;
+    --surface2: #181b20;
+    --surface3: #1e2128;
+    --border: #252930;
+    --border2: #2e3340;
+    --orange: #ff6b35;
+    --orange-dim: rgba(255,107,53,0.12);
+    --orange-glow: rgba(255,107,53,0.06);
+    --cyan: #00c8c8;
+    --cyan-dim: rgba(0,200,200,0.1);
+    --green: #36d399;
+    --green-dim: rgba(54,211,153,0.1);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167,139,250,0.1);
+    --yellow: #fbbf24;
+    --yellow-dim: rgba(251,191,36,0.1);
+    --text: #e8eaed;
+    --text2: #9aa3af;
+    --text3: #636d7a;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 40px 24px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .header-left { display: flex; flex-direction: column; gap: 4px; }
+  .header-eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--orange);
+  }
+  .header-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+  .header-sub {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+  .header-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    margin-top: 6px;
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid;
+  }
+  .badge-orange { background: var(--orange-dim); border-color: rgba(255,107,53,0.3); color: var(--orange); }
+  .badge-cyan   { background: var(--cyan-dim);   border-color: rgba(0,200,200,0.3);  color: var(--cyan);   }
+  .badge-green  { background: var(--green-dim);  border-color: rgba(54,211,153,0.3); color: var(--green);  }
+  .badge-purple { background: var(--purple-dim); border-color: rgba(167,139,250,0.3);color: var(--purple); }
+
+  /* ── NAV TABS ── */
+  .nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text3);
+    padding: 12px 16px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.15s, border-color 0.15s;
+    text-decoration: none;
+    display: block;
+  }
+  .nav-tab:hover { color: var(--text2); }
+  .nav-tab.active { color: var(--orange); border-bottom-color: var(--orange); }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    padding: 32px 40px 60px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .section { margin-bottom: 48px; scroll-margin-top: 110px; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .icon-orange { background: var(--orange-dim); }
+  .icon-cyan   { background: var(--cyan-dim);   }
+  .icon-green  { background: var(--green-dim);  }
+  .icon-purple { background: var(--purple-dim); }
+  .icon-yellow { background: var(--yellow-dim); }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .section-desc {
+    font-size: 11px;
+    color: var(--text3);
+    margin-left: auto;
+  }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .col-span-2 { grid-column: span 2; }
+
+  /* ── TABLE CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .card-head {
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text2);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  td, th {
+    padding: 8px 14px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+  th {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border2);
+  }
+  td:first-child { white-space: nowrap; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 3px;
+    padding: 1px 5px;
+    color: var(--cyan);
+  }
+  .code-orange { color: var(--orange); }
+  .code-green  { color: var(--green);  }
+  .code-purple { color: var(--purple); }
+  .code-yellow { color: var(--yellow); }
+
+  .desc-text { color: var(--text2); font-size: 12px; }
+  .note-text { color: var(--text3); font-size: 11px; margin-top: 2px; }
+
+  /* ── KBD SHORTCUT CARD ── */
+  .shortcut-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+  }
+  .shortcut-item {
+    background: var(--surface);
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .shortcut-item:hover { background: var(--surface2); }
+  .shortcut-desc { color: var(--text2); font-size: 12px; flex: 1; }
+  .shortcut-note { color: var(--text3); font-size: 10px; margin-top: 2px; }
+  .keys {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  kbd {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    background: var(--surface3);
+    border: 1px solid var(--border2);
+    border-bottom: 2px solid var(--border2);
+    border-radius: 4px;
+    padding: 2px 6px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .keys-sep { color: var(--text3); font-size: 10px; }
+
+  /* ── WORKFLOW CARD ── */
+  .workflow-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .workflow-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .workflow-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--orange);
+  }
+  .workflow-steps { display: flex; flex-direction: column; gap: 6px; }
+  .workflow-step {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .step-num {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--text3);
+    background: var(--surface3);
+    border: 1px solid var(--border2);
+    border-radius: 3px;
+    padding: 1px 5px;
+    min-width: 20px;
+    text-align: center;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+  .step-content { color: var(--text2); font-size: 12px; }
+  .step-content code { font-size: 11px; }
+
+  /* ── TIP BOX ── */
+  .tip-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .tip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--orange);
+    border-radius: 0 6px 6px 0;
+    padding: 12px 14px;
+  }
+  .tip-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--orange);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .tip-body { font-size: 12px; color: var(--text2); line-height: 1.6; }
+  .tip-body code { font-size: 11px; }
+  .tip.cyan { border-left-color: var(--cyan); }
+  .tip.cyan .tip-title { color: var(--cyan); }
+  .tip.green { border-left-color: var(--green); }
+  .tip.green .tip-title { color: var(--green); }
+  .tip.purple { border-left-color: var(--purple); }
+  .tip.purple .tip-title { color: var(--purple); }
+  .tip.yellow { border-left-color: var(--yellow); }
+  .tip.yellow .tip-title { color: var(--yellow); }
+
+  /* ── CALLOUT ── */
+  .callout {
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .callout-orange { background: var(--orange-glow); border: 1px solid rgba(255,107,53,0.2); }
+  .callout-cyan   { background: var(--cyan-dim);    border: 1px solid rgba(0,200,200,0.15);  }
+  .callout-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+  .callout-text { font-size: 12px; color: var(--text2); line-height: 1.6; }
+  .callout-text strong { color: var(--text); font-weight: 600; }
+
+  /* ── FLAGS FILTER ── */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--orange-dim);
+    border-color: rgba(255,107,53,0.4);
+    color: var(--orange);
+  }
+
+  /* ── INLINE LABELS ── */
+  .label {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    display: inline-block;
+  }
+  .label-new    { background: rgba(54,211,153,0.12); color: var(--green);  border: 1px solid rgba(54,211,153,0.25); }
+  .label-power  { background: var(--orange-dim);     color: var(--orange); border: 1px solid rgba(255,107,53,0.25); }
+  .label-caution{ background: var(--yellow-dim);     color: var(--yellow); border: 1px solid rgba(251,191,36,0.25); }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    padding: 32px 40px;
+    border-top: 1px solid var(--border);
+    color: var(--text3);
+    font-size: 11px;
+  }
+  .footer a { color: var(--orange); text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .header { flex-direction: column; padding: 20px; }
+    .main { padding: 20px; }
+    .nav { padding: 0 20px; }
+    .grid-2, .grid-3, .tip-grid { grid-template-columns: 1fr; }
+    .shortcut-grid { grid-template-columns: 1fr; }
+    .col-span-2 { grid-column: span 1; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <span class="header-eyebrow">Softup Technologies</span>
+    <h1 class="header-title">Claude Code — Field Guide</h1>
+    <p class="header-sub">CLI commands, shortcuts, flags, workflows, and power patterns. March 2026.</p>
+    <div class="header-meta">
+      <span class="badge badge-orange">claude-sonnet-4-6</span>
+      <span class="badge badge-cyan">claude-opus-4-6</span>
+      <span class="badge badge-green">v1.x</span>
+      <span class="badge badge-purple">Agent SDK</span>
+    </div>
+  </div>
+</header>
+
+<nav class="nav">
+  <a class="nav-tab active" href="#launch">Launch</a>
+  <a class="nav-tab" href="#flags">CLI Flags</a>
+  <a class="nav-tab" href="#shortcuts">Shortcuts</a>
+  <a class="nav-tab" href="#commands">Slash Commands</a>
+  <a class="nav-tab" href="#workflows">Workflows</a>
+  <a class="nav-tab" href="#modes">Modes</a>
+  <a class="nav-tab" href="#vim">Vim Mode</a>
+  <a class="nav-tab" href="#scripting">Scripting</a>
+  <a class="nav-tab" href="#config">Config</a>
+  <a class="nav-tab" href="#tips">Power Tips</a>
+</nav>
+
+<main class="main">
+
+<!-- ─────────────────────────────────────────── LAUNCH ── -->
+<section class="section" id="launch">
+  <div class="section-header">
+    <div class="section-icon icon-orange">⚡</div>
+    <h2 class="section-title">Launching Claude Code</h2>
+    <span class="section-desc">Entry points &amp; session control</span>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head">Start Sessions</div>
+      <table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>claude</code></td><td class="desc-text">Open interactive session in current directory</td></tr>
+          <tr><td><code class="code-orange">claude "your prompt"</code></td><td class="desc-text">Start session with an initial message</td></tr>
+          <tr><td><code>claude -p "prompt"</code></td><td class="desc-text">Run once, print output, exit (SDK/headless mode)</td></tr>
+          <tr><td><code>claude -c</code></td><td class="desc-text">Resume most recent conversation in this directory</td></tr>
+          <tr><td><code>claude -r "name"</code></td><td class="desc-text">Resume a specific session by ID or name</td></tr>
+          <tr><td><code>claude -n "auth-work"</code></td><td class="desc-text">Start and name a new session</td></tr>
+          <tr><td><code>claude -w feature-x</code></td><td class="desc-text">Start in an isolated git worktree</td></tr>
+          <tr><td><code>claude --remote "task"</code></td><td class="desc-text">Open a new web session on claude.ai</td></tr>
+          <tr><td><code>claude --teleport</code></td><td class="desc-text">Pull a web session into your local terminal</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Auth &amp; Maintenance</div>
+      <table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>claude auth login</code></td><td class="desc-text">Sign in to your Anthropic account</td></tr>
+          <tr><td><code>claude auth login --sso</code></td><td class="desc-text">Force SSO authentication flow</td></tr>
+          <tr><td><code>claude auth status</code></td><td class="desc-text">Print auth status as JSON (exit 0 = logged in)</td></tr>
+          <tr><td><code>claude auth logout</code></td><td class="desc-text">Sign out</td></tr>
+          <tr><td><code>claude update</code></td><td class="desc-text">Update Claude Code to latest version</td></tr>
+          <tr><td><code>claude agents</code></td><td class="desc-text">List all configured subagents by source</td></tr>
+          <tr><td><code>claude mcp</code></td><td class="desc-text">Configure MCP servers</td></tr>
+          <tr><td><code>claude -v</code></td><td class="desc-text">Print version number</td></tr>
+          <tr><td><code>claude remote-control</code></td><td class="desc-text">Start a Remote Control server (no local session)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card col-span-2">
+      <div class="card-head">Pipe &amp; Chain</div>
+      <table>
+        <thead><tr><th>Command</th><th>Use case</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code class="code-green">cat logs.txt | claude -p "explain the errors"</code></td>
+            <td class="desc-text">Feed stdin into Claude, get stdout back</td>
+          </tr>
+          <tr>
+            <td><code class="code-green">cat build-error.txt | claude -p "root cause?" > out.txt</code></td>
+            <td class="desc-text">Pipe output into a file</td>
+          </tr>
+          <tr>
+            <td><code class="code-green">claude -c -p "check for type errors"</code></td>
+            <td class="desc-text">Continue most recent session non-interactively</td>
+          </tr>
+          <tr>
+            <td><code class="code-green">claude -p --output-format json "analyze this"</code></td>
+            <td class="desc-text">Get structured JSON output with metadata and cost</td>
+          </tr>
+          <tr>
+            <td><code class="code-green">claude -p --output-format stream-json "parse logs"</code></td>
+            <td class="desc-text">Stream real-time JSON events (good for CI pipelines)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── FLAGS ── -->
+<section class="section" id="flags">
+  <div class="section-header">
+    <div class="section-icon icon-cyan">🚩</div>
+    <h2 class="section-title">CLI Flags Reference</h2>
+    <span class="section-desc">Flags you'll actually use</span>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head">Session &amp; Model</div>
+      <table>
+        <thead><tr><th>Flag</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><code>--model sonnet</code></td><td class="desc-text">Set model alias or full string for this session</td></tr>
+          <tr><td><code>--effort high</code></td><td class="desc-text">Set reasoning depth: <code>low</code> / <code>medium</code> / <code>high</code> / <code>max</code></td></tr>
+          <tr><td><code>--name "auth-work"</code></td><td class="desc-text">Name the session (shows in picker + terminal title)</td></tr>
+          <tr><td><code>--resume auth-work</code></td><td class="desc-text">Resume session by name or ID</td></tr>
+          <tr><td><code>--continue</code></td><td class="desc-text">Load most recent conversation in this directory</td></tr>
+          <tr><td><code>--fork-session</code></td><td class="desc-text">Resume but create a new session ID (branch it)</td></tr>
+          <tr><td><code>--from-pr 123</code></td><td class="desc-text">Resume sessions linked to a specific GitHub PR</td></tr>
+          <tr><td><code>--worktree feat-auth</code></td><td class="desc-text">Create an isolated git worktree, start Claude inside it</td></tr>
+          <tr><td><code>--add-dir ../lib</code></td><td class="desc-text">Add extra directories Claude can access</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Output &amp; Format</div>
+      <table>
+        <thead><tr><th>Flag</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><code>-p</code></td><td class="desc-text">Print mode — run once and exit (no interactive session)</td></tr>
+          <tr><td><code>--output-format text</code></td><td class="desc-text">Plain text output (default)</td></tr>
+          <tr><td><code>--output-format json</code></td><td class="desc-text">Full JSON array with messages, cost, duration</td></tr>
+          <tr><td><code>--output-format stream-json</code></td><td class="desc-text">Newline-delimited JSON events streamed in real-time</td></tr>
+          <tr><td><code>--max-turns 3</code></td><td class="desc-text">Cap agentic turns (print mode only)</td></tr>
+          <tr><td><code>--max-budget-usd 5.00</code></td><td class="desc-text">Stop if API spend exceeds this amount</td></tr>
+          <tr><td><code>--verbose</code></td><td class="desc-text">Full turn-by-turn logs</td></tr>
+          <tr><td><code>--json-schema '{...}'</code></td><td class="desc-text">Enforce validated JSON output shape</td></tr>
+          <tr><td><code>--fallback-model sonnet</code></td><td class="desc-text">Auto-fallback if primary model is overloaded</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Permissions &amp; Tools</div>
+      <table>
+        <thead><tr><th>Flag</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><code>--permission-mode plan</code></td><td class="desc-text">Start in Plan Mode (read-only analysis, no writes)</td></tr>
+          <tr><td><code>--allowedTools "Bash(git *)" "Read"</code></td><td class="desc-text">Auto-approve specific tools without prompting</td></tr>
+          <tr><td><code>--disallowedTools "Edit"</code></td><td class="desc-text">Remove tools from Claude's context entirely</td></tr>
+          <tr><td><code>--tools "Bash,Read"</code></td><td class="desc-text">Restrict to only these built-in tools</td></tr>
+          <tr><td><code>--dangerously-skip-permissions</code> <span class="label label-caution">caution</span></td><td class="desc-text">Skip all permission prompts (CI/automation use)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">System Prompt</div>
+      <table>
+        <thead><tr><th>Flag</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><code>--system-prompt "You are..."</code></td><td class="desc-text">Replace entire default system prompt</td></tr>
+          <tr><td><code>--system-prompt-file ./prompt.txt</code></td><td class="desc-text">Replace with file contents</td></tr>
+          <tr><td><code>--append-system-prompt "Always use TS"</code></td><td class="desc-text">Append rules to default prompt (preferred)</td></tr>
+          <tr><td><code>--append-system-prompt-file ./rules.txt</code></td><td class="desc-text">Append file to default prompt</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">MCP &amp; Agents</div>
+      <table>
+        <thead><tr><th>Flag</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><code>--mcp-config ./mcp.json</code></td><td class="desc-text">Load MCP servers from a JSON file</td></tr>
+          <tr><td><code>--strict-mcp-config</code></td><td class="desc-text">Only use MCPs from --mcp-config (ignores all others)</td></tr>
+          <tr><td><code>--agent my-agent</code></td><td class="desc-text">Use a specific named subagent for this session</td></tr>
+          <tr><td><code>--agents '{...}'</code></td><td class="desc-text">Define custom subagents inline via JSON</td></tr>
+          <tr><td><code>--teammate-mode tmux</code></td><td class="desc-text">Control how agent team members display</td></tr>
+          <tr><td><code>--plugin-dir ./plugins</code></td><td class="desc-text">Load plugins from a directory for this session</td></tr>
+          <tr><td><code>--ide</code></td><td class="desc-text">Auto-connect to IDE if exactly one is available</td></tr>
+          <tr><td><code>--chrome</code></td><td class="desc-text">Enable browser automation via Chrome integration</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Misc &amp; Debug</div>
+      <table>
+        <thead><tr><th>Flag</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><code>--debug "api,mcp"</code></td><td class="desc-text">Debug with category filters (<code>!</code> to exclude)</td></tr>
+          <tr><td><code>--init</code></td><td class="desc-text">Run init hooks then start interactive mode</td></tr>
+          <tr><td><code>--init-only</code></td><td class="desc-text">Run init hooks then exit (no session)</td></tr>
+          <tr><td><code>--maintenance</code></td><td class="desc-text">Run maintenance hooks and exit</td></tr>
+          <tr><td><code>--betas interleaved-thinking</code></td><td class="desc-text">Pass beta headers to API (API key users only)</td></tr>
+          <tr><td><code>--no-session-persistence</code></td><td class="desc-text">Don't save session to disk (ephemeral runs)</td></tr>
+          <tr><td><code>--settings ./settings.json</code></td><td class="desc-text">Load additional settings from a file or JSON string</td></tr>
+          <tr><td><code>--disable-slash-commands</code></td><td class="desc-text">Disable all skills and slash commands this session</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── SHORTCUTS ── -->
+<section class="section" id="shortcuts">
+  <div class="section-header">
+    <div class="section-icon icon-green">⌨️</div>
+    <h2 class="section-title">Keyboard Shortcuts</h2>
+    <span class="section-desc">Press ? inside a session to see your environment's bindings</span>
+  </div>
+
+  <div class="callout callout-cyan">
+    <span class="callout-icon">💡</span>
+    <p class="callout-text"><strong>macOS:</strong> <code>Alt/Option</code> shortcuts require setting Option as Meta in your terminal. In <strong>iTerm2</strong>: Profiles → Keys → Left Option = "Esc+". In <strong>Terminal.app</strong>: Profiles → Keyboard → "Use Option as Meta Key".</p>
+  </div>
+
+  <div class="card">
+    <div class="shortcut-grid">
+      <!-- General -->
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">Cancel current input or generation</div></div>
+        <div class="keys"><kbd>Ctrl</kbd><span class="keys-sep">+</span><kbd>C</kbd></div>
+      </div>
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">Exit Claude Code session</div></div>
+        <div class="keys"><kbd>Ctrl</kbd><span class="keys-sep">+</span><kbd>D</kbd></div>
+      </div>
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">Open prompt in your default text editor</div></div>
+        <div class="keys"><kbd>Ctrl</kbd><span class="keys-sep">+</span><kbd>G</kbd></div>
+      </div>
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">Clear terminal screen (keeps history)</div></div>
+        <div class="keys"><kbd>Ctrl</kbd><span class="keys-sep">+</span><kbd>L</kbd></div>
+      </div>
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">Toggle verbose output (tool usage visible)</div></div>
+        <div class="keys"><kbd>Ctrl</kbd><span class="keys-sep">+</span><kbd>O</kbd></div>
+      </div>
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">Reverse search command history</div></div>
+        <div class="keys"><kbd>Ctrl</kbd><span class="keys-sep">+</span><kbd>R</kbd></div>
+      </div>
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">Paste image from clipboard</div></div>
+        <div class="keys"><kbd>Ctrl</kbd><span class="keys-sep">+</span><kbd>V</kbd></div>
+      </div>
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">Background a running bash command or agent</div><div class="shortcut-note">Tmux users: press twice</div></div>
+        <div class="keys"><kbd>Ctrl</kbd><span class="keys-sep">+</span><kbd>B</kbd></div>
+      </div>
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">Kill all background agents (confirm within 3s)</div></div>
+        <div class="keys"><kbd>Ctrl</kbd><span class="keys-sep">+</span><kbd>F</kbd></div>
+      </div>
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">Toggle task list in status area</div></div>
+        <div class="keys"><kbd>Ctrl</kbd><span class="keys-sep">+</span><kbd>T</kbd></div>
+      </div>
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">Rewind or summarize conversation</div></div>
+        <div class="keys"><kbd>Esc</kbd><span class="keys-sep">+</span><kbd>Esc</kbd></div>
+      </div>
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">Cycle permission modes (Normal → Auto-Accept → Plan)</div></div>
+        <div class="keys"><kbd>Shift</kbd><span class="keys-sep">+</span><kbd>Tab</kbd></div>
+      </div>
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">Switch model without clearing your prompt</div></div>
+        <div class="keys"><kbd>Option</kbd><span class="keys-sep">+</span><kbd>P</kbd></div>
+      </div>
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">Toggle extended thinking on/off</div><div class="shortcut-note">Run /terminal-setup first to enable</div></div>
+        <div class="keys"><kbd>Option</kbd><span class="keys-sep">+</span><kbd>T</kbd></div>
+      </div>
+      <!-- Text editing -->
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">Delete to end of line (stored for paste)</div></div>
+        <div class="keys"><kbd>Ctrl</kbd><span class="keys-sep">+</span><kbd>K</kbd></div>
+      </div>
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">Delete entire line (stored for paste)</div></div>
+        <div class="keys"><kbd>Ctrl</kbd><span class="keys-sep">+</span><kbd>U</kbd></div>
+      </div>
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">Paste previously deleted text</div></div>
+        <div class="keys"><kbd>Ctrl</kbd><span class="keys-sep">+</span><kbd>Y</kbd></div>
+      </div>
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">Cycle paste history (after Ctrl+Y)</div></div>
+        <div class="keys"><kbd>Alt</kbd><span class="keys-sep">+</span><kbd>Y</kbd></div>
+      </div>
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">Move cursor back one word</div></div>
+        <div class="keys"><kbd>Alt</kbd><span class="keys-sep">+</span><kbd>B</kbd></div>
+      </div>
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">Move cursor forward one word</div></div>
+        <div class="keys"><kbd>Alt</kbd><span class="keys-sep">+</span><kbd>F</kbd></div>
+      </div>
+      <!-- Multiline -->
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">New line in input (works everywhere)</div></div>
+        <div class="keys"><kbd>\</kbd><span class="keys-sep">+</span><kbd>Enter</kbd></div>
+      </div>
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">New line in input (macOS default)</div></div>
+        <div class="keys"><kbd>Option</kbd><span class="keys-sep">+</span><kbd>Enter</kbd></div>
+      </div>
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">New line in input (iTerm2, WezTerm, Ghostty, Kitty)</div></div>
+        <div class="keys"><kbd>Shift</kbd><span class="keys-sep">+</span><kbd>Enter</kbd></div>
+      </div>
+      <div class="shortcut-item">
+        <div><div class="shortcut-desc">Tab-complete prompt suggestion</div></div>
+        <div class="keys"><kbd>Tab</kbd></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── SLASH COMMANDS ── -->
+<section class="section" id="commands">
+  <div class="section-header">
+    <div class="section-icon icon-purple">⟋</div>
+    <h2 class="section-title">Slash Commands</h2>
+    <span class="section-desc">Type / inside a session to see all available commands</span>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head">Session Management</div>
+      <table>
+        <thead><tr><th>Command</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><code>/resume</code></td><td class="desc-text">Open interactive session picker to switch conversations</td></tr>
+          <tr><td><code>/rename "name"</code></td><td class="desc-text">Rename current session (shows in prompt bar)</td></tr>
+          <tr><td><code>/clear</code></td><td class="desc-text">Start new session (old session preserved &amp; resumable)</td></tr>
+          <tr><td><code>/branch</code></td><td class="desc-text">Fork current conversation into a new branch</td></tr>
+          <tr><td><code>/rewind</code></td><td class="desc-text">Rewind to a previous message checkpoint</td></tr>
+          <tr><td><code>/compact</code></td><td class="desc-text">Compact context and summarize conversation so far</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Config &amp; Tools</div>
+      <table>
+        <thead><tr><th>Command</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><code>/config</code></td><td class="desc-text">Open settings UI (model, thinking, permissions, theme)</td></tr>
+          <tr><td><code>/model</code></td><td class="desc-text">Switch model for this session</td></tr>
+          <tr><td><code>/effort</code></td><td class="desc-text">Adjust reasoning depth (low / medium / high / max)</td></tr>
+          <tr><td><code>/vim</code></td><td class="desc-text">Enable vim-style input editing for this session</td></tr>
+          <tr><td><code>/theme</code></td><td class="desc-text">Change the color theme</td></tr>
+          <tr><td><code>/terminal-setup</code></td><td class="desc-text">Install terminal key bindings (Shift+Enter, Alt+T, etc.)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Context &amp; Reference</div>
+      <table>
+        <thead><tr><th>Command/Prefix</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><code>@path/to/file.ts</code></td><td class="desc-text">Include file contents in conversation</td></tr>
+          <tr><td><code>@src/components/</code></td><td class="desc-text">Include directory listing</td></tr>
+          <tr><td><code>@server:resource</code></td><td class="desc-text">Fetch from a connected MCP server</td></tr>
+          <tr><td><code>!npm test</code></td><td class="desc-text">Run bash command directly, add output to context</td></tr>
+          <tr><td><code>/agents</code></td><td class="desc-text">List subagents and create new ones</td></tr>
+          <tr><td><code>/hooks</code></td><td class="desc-text">View and verify configured hooks</td></tr>
+          <tr><td><code>/memory</code></td><td class="desc-text">View and manage CLAUDE.md memory files</td></tr>
+          <tr><td><code>/btw your question</code></td><td class="desc-text">Ask a side question without adding to conversation history</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Quick Prefixes</div>
+      <table>
+        <thead><tr><th>Prefix</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><code>/</code> at start</td><td class="desc-text">Trigger command or skill menu — type letters to filter</td></tr>
+          <tr><td><code>!</code> at start</td><td class="desc-text">Bash mode — run a shell command and add output to context</td></tr>
+          <tr><td><code>@</code> in message</td><td class="desc-text">File path autocomplete — quickly reference files/directories</td></tr>
+          <tr><td><code>ultrathink</code> in prompt</td><td class="desc-text">Trigger max effort reasoning for this turn only</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── WORKFLOWS ── -->
+<section class="section" id="workflows">
+  <div class="section-header">
+    <div class="section-icon icon-orange">🔄</div>
+    <h2 class="section-title">Common Workflows</h2>
+    <span class="section-desc">Practical sequences for real development tasks</span>
+  </div>
+
+  <div class="grid-3">
+    <div class="workflow-card">
+      <div class="workflow-title"><div class="workflow-dot"></div>Explore a New Codebase</div>
+      <div class="workflow-steps">
+        <div class="workflow-step"><span class="step-num">1</span><span class="step-content"><code>cd /path/to/project &amp;&amp; claude</code></span></div>
+        <div class="workflow-step"><span class="step-num">2</span><span class="step-content">"give me an overview of this codebase"</span></div>
+        <div class="workflow-step"><span class="step-num">3</span><span class="step-content">"explain the main architecture patterns"</span></div>
+        <div class="workflow-step"><span class="step-num">4</span><span class="step-content">"trace the login flow from front-end to DB"</span></div>
+        <div class="workflow-step"><span class="step-num">5</span><span class="step-content">"what are the key data models?"</span></div>
+      </div>
+    </div>
+
+    <div class="workflow-card">
+      <div class="workflow-title"><div class="workflow-dot"></div>Fix a Bug</div>
+      <div class="workflow-steps">
+        <div class="workflow-step"><span class="step-num">1</span><span class="step-content">"I'm seeing this error when I run npm test" [paste trace]</span></div>
+        <div class="workflow-step"><span class="step-num">2</span><span class="step-content">"suggest a few ways to fix the issue in auth.ts"</span></div>
+        <div class="workflow-step"><span class="step-num">3</span><span class="step-content">"update auth.ts to add the null check you suggested"</span></div>
+        <div class="workflow-step"><span class="step-num">4</span><span class="step-content">"run the tests and confirm it's fixed"</span></div>
+      </div>
+    </div>
+
+    <div class="workflow-card">
+      <div class="workflow-title"><div class="workflow-dot"></div>Create a Pull Request</div>
+      <div class="workflow-steps">
+        <div class="workflow-step"><span class="step-num">1</span><span class="step-content">"summarize the changes I've made to the auth module"</span></div>
+        <div class="workflow-step"><span class="step-num">2</span><span class="step-content">"create a pr"</span></div>
+        <div class="workflow-step"><span class="step-num">3</span><span class="step-content">"enhance the description with security context"</span></div>
+        <div class="workflow-step"><span class="step-num">4</span><span class="step-content">Resume later: <code>claude --from-pr 123</code></span></div>
+      </div>
+    </div>
+
+    <div class="workflow-card">
+      <div class="workflow-title"><div class="workflow-dot"></div>Refactor Code</div>
+      <div class="workflow-steps">
+        <div class="workflow-step"><span class="step-num">1</span><span class="step-content">"find deprecated API usage in our codebase"</span></div>
+        <div class="workflow-step"><span class="step-num">2</span><span class="step-content">"suggest how to refactor utils.js to use ES2024 features"</span></div>
+        <div class="workflow-step"><span class="step-num">3</span><span class="step-content">"apply changes while maintaining the same behavior"</span></div>
+        <div class="workflow-step"><span class="step-num">4</span><span class="step-content">"run tests for the refactored code"</span></div>
+      </div>
+    </div>
+
+    <div class="workflow-card">
+      <div class="workflow-title"><div class="workflow-dot"></div>Write Tests</div>
+      <div class="workflow-steps">
+        <div class="workflow-step"><span class="step-num">1</span><span class="step-content">"find functions in NotificationsService without tests"</span></div>
+        <div class="workflow-step"><span class="step-num">2</span><span class="step-content">"add tests for the notification service"</span></div>
+        <div class="workflow-step"><span class="step-num">3</span><span class="step-content">"add edge cases for boundary values and error conditions"</span></div>
+        <div class="workflow-step"><span class="step-num">4</span><span class="step-content">"run the new tests and fix any failures"</span></div>
+      </div>
+    </div>
+
+    <div class="workflow-card">
+      <div class="workflow-title"><div class="workflow-dot"></div>Parallel Work via Worktrees</div>
+      <div class="workflow-steps">
+        <div class="workflow-step"><span class="step-num">1</span><span class="step-content"><code>claude -w feature-auth</code> (terminal 1)</span></div>
+        <div class="workflow-step"><span class="step-num">2</span><span class="step-content"><code>claude -w bugfix-123</code> (terminal 2)</span></div>
+        <div class="workflow-step"><span class="step-num">3</span><span class="step-content">Each session works in isolation — no conflicts</span></div>
+        <div class="workflow-step"><span class="step-num">4</span><span class="step-content">On exit: keep or remove worktree branch</span></div>
+      </div>
+    </div>
+
+    <div class="workflow-card">
+      <div class="workflow-title"><div class="workflow-dot"></div>Use as CI Linter</div>
+      <div class="workflow-steps">
+        <div class="workflow-step"><span class="step-num">1</span><span class="step-content">Add to <code>package.json</code> scripts:</span></div>
+        <div class="workflow-step"><span class="step-num">2</span><span class="step-content"><code>"lint:claude": "claude -p 'review changes vs main for typos. return filename:line and description only.'"</code></span></div>
+        <div class="workflow-step"><span class="step-num">3</span><span class="step-content"><code>npm run lint:claude</code> in your CI pipeline</span></div>
+      </div>
+    </div>
+
+    <div class="workflow-card">
+      <div class="workflow-title"><div class="workflow-dot"></div>Plan a Complex Change</div>
+      <div class="workflow-steps">
+        <div class="workflow-step"><span class="step-num">1</span><span class="step-content"><code>claude --permission-mode plan</code></span></div>
+        <div class="workflow-step"><span class="step-num">2</span><span class="step-content">"refactor our auth to use OAuth2. create a migration plan."</span></div>
+        <div class="workflow-step"><span class="step-num">3</span><span class="step-content">Iterate: "what about backward compatibility?"</span></div>
+        <div class="workflow-step"><span class="step-num">4</span><span class="step-content">Accept plan → Claude names session automatically</span></div>
+        <div class="workflow-step"><span class="step-num">5</span><span class="step-content"><kbd>Shift</kbd>+<kbd>Tab</kbd> to switch out of Plan Mode and execute</span></div>
+      </div>
+    </div>
+
+    <div class="workflow-card">
+      <div class="workflow-title"><div class="workflow-dot"></div>Image-Driven Development</div>
+      <div class="workflow-steps">
+        <div class="workflow-step"><span class="step-num">1</span><span class="step-content">Drag &amp; drop a screenshot or mockup into the terminal</span></div>
+        <div class="workflow-step"><span class="step-num">2</span><span class="step-content">Or paste with <kbd>Ctrl</kbd>+<kbd>V</kbd></span></div>
+        <div class="workflow-step"><span class="step-num">3</span><span class="step-content">"generate CSS to match this design mockup"</span></div>
+        <div class="workflow-step"><span class="step-num">4</span><span class="step-content">"here's the error screenshot — what's causing it?"</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── MODES ── -->
+<section class="section" id="modes">
+  <div class="section-header">
+    <div class="section-icon icon-yellow">🔒</div>
+    <h2 class="section-title">Permission Modes</h2>
+    <span class="section-desc">Control what Claude can do without asking</span>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-head">Normal Mode (default)</div>
+      <table>
+        <tbody>
+          <tr><td class="desc-text">Claude asks before running tools or writing files. Each action is confirmed. Best for interactive work where you want control.</td></tr>
+          <tr><td><code>claude</code> — starts here by default</td></tr>
+          <tr><td class="desc-text">Cycle to it via <kbd>Shift</kbd>+<kbd>Tab</kbd></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-head">Auto-Accept Mode ⏵⏵</div>
+      <table>
+        <tbody>
+          <tr><td class="desc-text">Claude automatically accepts tool calls and edits without stopping to ask. Good for bulk tasks where you trust the direction.</td></tr>
+          <tr><td><kbd>Shift</kbd>+<kbd>Tab</kbd> once from Normal</td></tr>
+          <tr><td class="desc-text">Shown as <code>accept edits on</code> in the status bar</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-head">Plan Mode ⏸</div>
+      <table>
+        <tbody>
+          <tr><td class="desc-text">Read-only analysis only. Claude maps out a plan using AskUserQuestion — no writes, no edits. Ideal for code exploration and multi-step planning.</td></tr>
+          <tr><td><code>claude --permission-mode plan</code></td></tr>
+          <tr><td class="desc-text"><kbd>Shift</kbd>+<kbd>Tab</kbd> twice from Normal</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-top: 16px;">
+    <div class="card">
+      <div class="card-head">Set Plan Mode as Default (for a project)</div>
+      <table>
+        <tbody>
+          <tr>
+            <td style="width: 50%;"><code class="code-orange">.claude/settings.json</code></td>
+            <td class="desc-text"><code>{ "permissions": { "defaultMode": "plan" } }</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── VIM MODE ── -->
+<section class="section" id="vim">
+  <div class="section-header">
+    <div class="section-icon icon-green">Ⅵ</div>
+    <h2 class="section-title">Vim Mode</h2>
+    <span class="section-desc">Enable with /vim or toggle permanently in /config</span>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-head">Mode Switching</div>
+      <table>
+        <thead><tr><th>Key</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td><code>Esc</code></td><td class="desc-text">INSERT → NORMAL</td></tr>
+          <tr><td><code>i</code></td><td class="desc-text">Insert before cursor</td></tr>
+          <tr><td><code>I</code></td><td class="desc-text">Insert at line beginning</td></tr>
+          <tr><td><code>a</code></td><td class="desc-text">Insert after cursor</td></tr>
+          <tr><td><code>A</code></td><td class="desc-text">Insert at line end</td></tr>
+          <tr><td><code>o</code></td><td class="desc-text">Open new line below</td></tr>
+          <tr><td><code>O</code></td><td class="desc-text">Open new line above</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Navigation (NORMAL)</div>
+      <table>
+        <thead><tr><th>Key</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td><code>h j k l</code></td><td class="desc-text">Left / down / up / right</td></tr>
+          <tr><td><code>w / b / e</code></td><td class="desc-text">Next word / prev word / end of word</td></tr>
+          <tr><td><code>0 / $</code></td><td class="desc-text">Line start / line end</td></tr>
+          <tr><td><code>gg / G</code></td><td class="desc-text">Input start / input end</td></tr>
+          <tr><td><code>f{c} / F{c}</code></td><td class="desc-text">Jump to next/prev char occurrence</td></tr>
+          <tr><td><code>; / ,</code></td><td class="desc-text">Repeat last f/F/t/T motion forward/back</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Edit &amp; Text Objects (NORMAL)</div>
+      <table>
+        <thead><tr><th>Key</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td><code>dd / D</code></td><td class="desc-text">Delete line / to end of line</td></tr>
+          <tr><td><code>cc / C</code></td><td class="desc-text">Change line / to end</td></tr>
+          <tr><td><code>yy / p</code></td><td class="desc-text">Yank line / paste after</td></tr>
+          <tr><td><code>.</code></td><td class="desc-text">Repeat last change</td></tr>
+          <tr><td><code>iw / aw</code></td><td class="desc-text">Inner / around word (use with d, c, y)</td></tr>
+          <tr><td><code>i" / i(</code></td><td class="desc-text">Inner quotes / parentheses</td></tr>
+          <tr><td><code>&gt;&gt; / &lt;&lt;</code></td><td class="desc-text">Indent / dedent line</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── SCRIPTING ── -->
+<section class="section" id="scripting">
+  <div class="section-header">
+    <div class="section-icon icon-cyan">⚙️</div>
+    <h2 class="section-title">Scripting &amp; Automation</h2>
+    <span class="section-desc">Claude Code as a unix utility and CI tool</span>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head">Output Formats</div>
+      <table>
+        <thead><tr><th>Flag</th><th>Best for</th></tr></thead>
+        <tbody>
+          <tr><td><code>--output-format text</code></td><td class="desc-text">Default. Plain text — good for human-readable scripts</td></tr>
+          <tr><td><code>--output-format json</code></td><td class="desc-text">Full JSON array with cost, duration, all messages</td></tr>
+          <tr><td><code>--output-format stream-json</code></td><td class="desc-text">Real-time JSON events per line — use for streaming pipelines</td></tr>
+          <tr><td><code>--json-schema '{...}'</code></td><td class="desc-text">Enforce strict schema on the final output object</td></tr>
+          <tr><td><code>--include-partial-messages</code></td><td class="desc-text">Include streaming partial events (requires stream-json)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Session Control in Scripts</div>
+      <table>
+        <thead><tr><th>Flag</th><th>Use case</th></tr></thead>
+        <tbody>
+          <tr><td><code>--max-turns 5</code></td><td class="desc-text">Cap agentic loops — prevent runaway sessions</td></tr>
+          <tr><td><code>--max-budget-usd 2.00</code></td><td class="desc-text">Hard cost ceiling per run</td></tr>
+          <tr><td><code>--no-session-persistence</code></td><td class="desc-text">Ephemeral run — don't write to disk</td></tr>
+          <tr><td><code>--dangerously-skip-permissions</code></td><td class="desc-text">No confirmation prompts (CI only)</td></tr>
+          <tr><td><code>--fallback-model sonnet</code></td><td class="desc-text">Auto-downgrade if primary model overloaded</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card col-span-2">
+      <div class="card-head">Useful Patterns</div>
+      <table>
+        <thead><tr><th>Pattern</th><th>Command</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="desc-text">Explain a build error</td>
+            <td><code class="code-green">cat build-error.txt | claude -p "root cause in one paragraph" > output.txt</code></td>
+          </tr>
+          <tr>
+            <td class="desc-text">AI code review on diff</td>
+            <td><code class="code-green">git diff main | claude -p "flag any issues, return file:line + description"</code></td>
+          </tr>
+          <tr>
+            <td class="desc-text">Generate JSON report</td>
+            <td><code class="code-green">claude -p "analyze api.ts for bugs" --output-format json > report.json</code></td>
+          </tr>
+          <tr>
+            <td class="desc-text">Headless plan analysis</td>
+            <td><code class="code-green">claude --permission-mode plan -p "analyze auth system, suggest improvements"</code></td>
+          </tr>
+          <tr>
+            <td class="desc-text">Schema-enforced output</td>
+            <td><code class="code-green">claude -p --json-schema '{"type":"object","properties":{"issues":{"type":"array"}}}' "audit this code"</code></td>
+          </tr>
+          <tr>
+            <td class="desc-text">Continue session in CI</td>
+            <td><code class="code-green">claude --continue --print "check for type errors in last batch of changes"</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── CONFIG ── -->
+<section class="section" id="config">
+  <div class="section-header">
+    <div class="section-icon icon-purple">🗂️</div>
+    <h2 class="section-title">Configuration &amp; Files</h2>
+    <span class="section-desc">Where settings live and what they control</span>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head">Settings File Hierarchy</div>
+      <table>
+        <thead><tr><th>Scope</th><th>Location</th><th>Shared?</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="label label-caution">Managed</span></td>
+            <td><code>managed-settings.json</code></td>
+            <td class="desc-text">Yes — IT/enterprise deployed</td>
+          </tr>
+          <tr>
+            <td><span class="label label-new">User</span></td>
+            <td><code>~/.claude/settings.json</code></td>
+            <td class="desc-text">No — you only, all projects</td>
+          </tr>
+          <tr>
+            <td><span class="label label-power">Project</span></td>
+            <td><code>.claude/settings.json</code></td>
+            <td class="desc-text">Yes — committed to git, whole team</td>
+          </tr>
+          <tr>
+            <td><span class="label label-new">Local</span></td>
+            <td><code>.claude/settings.local.json</code></td>
+            <td class="desc-text">No — gitignored, you only in this repo</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Key Files</div>
+      <table>
+        <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>CLAUDE.md</code></td><td class="desc-text">Project-level memory — rules, conventions, context Claude always reads</td></tr>
+          <tr><td><code>~/.claude/CLAUDE.md</code></td><td class="desc-text">User-level memory — your personal preferences across all projects</td></tr>
+          <tr><td><code>.claude/agents/</code></td><td class="desc-text">Project-scoped subagent definitions (team-shared)</td></tr>
+          <tr><td><code>~/.claude/agents/</code></td><td class="desc-text">User-scoped subagent definitions</td></tr>
+          <tr><td><code>.claude/worktrees/</code></td><td class="desc-text">Git worktrees created by Claude (add to .gitignore)</td></tr>
+          <tr><td><code>~/.claude/tasks/</code></td><td class="desc-text">Named task lists (shared across sessions via CLAUDE_CODE_TASK_LIST_ID)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Useful Environment Variables</div>
+      <table>
+        <thead><tr><th>Variable</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><code>CLAUDE_CODE_EFFORT_LEVEL</code></td><td class="desc-text">Set default effort: <code>low</code> / <code>medium</code> / <code>high</code> / <code>max</code></td></tr>
+          <tr><td><code>MAX_THINKING_TOKENS</code></td><td class="desc-text">Cap thinking token budget (set to 0 to disable thinking)</td></tr>
+          <tr><td><code>CLAUDE_CODE_TASK_LIST_ID</code></td><td class="desc-text">Share task list across sessions by name</td></tr>
+          <tr><td><code>CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false</code></td><td class="desc-text">Disable AI prompt suggestions</td></tr>
+          <tr><td><code>CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1</code></td><td class="desc-text">Disable all background task functionality</td></tr>
+          <tr><td><code>CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING=1</code></td><td class="desc-text">Revert Opus/Sonnet 4 to fixed thinking budget</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Desktop Notifications (hook config)</div>
+      <table>
+        <thead><tr><th>Platform</th><th>Hook command</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="desc-text">macOS</td>
+            <td><code class="code-green">osascript -e 'display notification "Claude needs you" with title "Claude Code"'</code></td>
+          </tr>
+          <tr>
+            <td class="desc-text">Linux</td>
+            <td><code class="code-green">notify-send 'Claude Code' 'Claude needs your attention'</code></td>
+          </tr>
+          <tr>
+            <td class="desc-text">Event: permission</td>
+            <td><code>matcher: "permission_prompt"</code></td>
+          </tr>
+          <tr>
+            <td class="desc-text">Event: idle</td>
+            <td><code>matcher: "idle_prompt"</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── TIPS ── -->
+<section class="section" id="tips">
+  <div class="section-header">
+    <div class="section-icon icon-orange">💡</div>
+    <h2 class="section-title">Power Tips</h2>
+    <span class="section-desc">High-signal patterns from real usage</span>
+  </div>
+
+  <div class="tip-grid">
+    <div class="tip">
+      <div class="tip-title">⚡ Name Sessions Early</div>
+      <div class="tip-body">Use <code>claude -n "auth-refactor"</code> at startup. "auth-refactor" is infinitely easier to find later than "explain this function". Use <code>/rename</code> mid-session to catch up.</div>
+    </div>
+    <div class="tip cyan">
+      <div class="tip-title">🔀 Worktrees for Parallel Work</div>
+      <div class="tip-body">Run <code>claude -w feature-a</code> and <code>claude -w bugfix-b</code> in separate terminals. Each has its own isolated branch. No cross-contamination between tasks.</div>
+    </div>
+    <div class="tip green">
+      <div class="tip-title">📋 Plan Mode First</div>
+      <div class="tip-body">For any multi-file refactor, start with <code>claude --permission-mode plan</code>. Get Claude to map the territory before touching a single file. Then press <kbd>Shift+Tab</kbd> to execute.</div>
+    </div>
+    <div class="tip purple">
+      <div class="tip-title">🧠 ultrathink for Hard Problems</div>
+      <div class="tip-body">Include "ultrathink" anywhere in your prompt to activate max effort reasoning for that turn only, without permanently changing your effort setting. Use sparingly for complex architecture decisions.</div>
+    </div>
+    <div class="tip yellow">
+      <div class="tip-title">💬 /btw for Side Questions</div>
+      <div class="tip-body">Use <code>/btw what was that config file?</code> to ask quick questions without polluting conversation history. Works even while Claude is mid-task. Answer appears in a dismissible overlay.</div>
+    </div>
+    <div class="tip">
+      <div class="tip-title">🔍 Ctrl+O to See Thinking</div>
+      <div class="tip-body">Toggle verbose mode with <kbd>Ctrl+O</kbd> to watch Claude's internal reasoning in real-time (gray italic text). Useful for debugging why Claude made a specific decision.</div>
+    </div>
+    <div class="tip cyan">
+      <div class="tip-title">📁 @ File References</div>
+      <div class="tip-body">Use <code>@src/auth.ts</code> in your message to instantly include that file's content. Use <code>@src/components/</code> for a directory listing. Faster than asking Claude to read files.</div>
+    </div>
+    <div class="tip green">
+      <div class="tip-title">⏮ Esc+Esc to Rewind</div>
+      <div class="tip-body">Double-tap <kbd>Esc</kbd> to rewind the conversation and/or restore code to a previous state. A fast undo when Claude goes in the wrong direction — better than starting fresh.</div>
+    </div>
+    <div class="tip purple">
+      <div class="tip-title">🎯 Bash Mode with !</div>
+      <div class="tip-body">Prefix any input with <code>!</code> to run a shell command directly. The output gets added to conversation context. Example: <code>! npm test</code> runs tests and Claude sees the results.</div>
+    </div>
+    <div class="tip yellow">
+      <div class="tip-title">📊 PR Status in Footer</div>
+      <div class="tip-body">When on a branch with an open PR, Claude shows a clickable PR link in the footer with a color-coded status: green = approved, yellow = pending, red = changes requested. Updates every 60s.</div>
+    </div>
+    <div class="tip">
+      <div class="tip-title">🔁 Fork Sessions Safely</div>
+      <div class="tip-body">Use <code>claude --resume session-name --fork-session</code> to explore an alternative direction without overwriting the original. Creates a new session ID from the same conversation state.</div>
+    </div>
+    <div class="tip cyan">
+      <div class="tip-title">🤖 Subagents for Specialization</div>
+      <div class="tip-body">Create <code>.claude/agents/reviewer.md</code> with a focused prompt and tool list. Claude auto-delegates "review my code" tasks to it. Or call explicitly: "use the code-reviewer agent on auth.ts".</div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <p>Claude Code Field Guide &middot; Built by <a href="https://softup.co">Softup Technologies</a> &middot; Data sourced from <a href="https://code.claude.com/docs">code.claude.com/docs</a> &middot; March 2026</p>
+  <p style="margin-top: 6px; color: #3d4550;">Not affiliated with Anthropic. Always verify against official docs.</p>
+</footer>
+
+<script>
+  // Smooth tab highlighting on scroll
+  const tabs = document.querySelectorAll('.nav-tab');
+  const sections = document.querySelectorAll('.section');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        tabs.forEach(t => t.classList.remove('active'));
+        const active = document.querySelector(`.nav-tab[href="#${id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+
+  // Smooth scroll on tab click
+  tabs.forEach(tab => {
+    tab.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(tab.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+</script>
+
+</body>
+</html>
